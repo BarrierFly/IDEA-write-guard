@@ -1,0 +1,44 @@
+<idea-plugin>
+    <id>dev.local.writeguard</id>
+    <name>Write Guard</name>
+    <version>1.0.0</version>
+    <vendor>Local</vendor>
+    <idea-version since-build="261"/>
+
+    <description><![CDATA[
+        Write Guard adds an extra confirmation dialog before file writes in IntelliJ IDEA and can be toggled on or off.<br/>
+        It covers editor document saves, file and directory creation, deletion, moving, renaming, and copying.
+        <br/><br/>
+        The switch is available in <b>Settings | Tools | 文件写入确认</b> or the <b>Tools | 文件写入确认</b> menu.
+        <br/><br/>
+        Writes performed outside the IDE (terminal, external build tools, Git, etc.) and low-level VFS content writes
+        that bypass the document save API are not intercepted.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="dev.local.writeguard.settings.WriteConfirmationSettings"/>
+        <applicationService serviceImplementation="dev.local.writeguard.WriteConfirmationService"/>
+        <applicationConfigurable
+            parentId="tools"
+            instance="dev.local.writeguard.settings.WriteConfirmationConfigurable"
+            id="dev.local.writeguard.WriteConfirmationConfigurable"
+            displayName="文件写入确认"/>
+        <fileDocumentSynchronizationVetoer implementation="dev.local.writeguard.DocumentSaveConfirmationVetoer"/>
+        <vfs.local.fileOperationsHandler
+            implementation="dev.local.writeguard.LocalFileOperationsConfirmationHandler"
+            order="first"/>
+        <notificationGroup id="WriteConfirmation.Notifications" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <action
+            id="WriteGuard.Toggle"
+            class="dev.local.writeguard.ToggleWriteConfirmationAction"
+            text="文件写入确认"
+            description="开关文件写入前的额外确认">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

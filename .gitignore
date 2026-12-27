@@ -1,0 +1,9 @@
+.gradle/
+build/
+.intellijPlatform/
+out/
+.idea/
+*.iml
+*.ipr
+*.iws
+local.properties
